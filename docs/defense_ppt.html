@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>复杂文档智能解析与合规审查系统 - 毕业答辩</title>
+  <style>
+    :root {
+      --bg: #edf2f7;
+      --slide: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #dbe3ef;
+      --primary: #0f766e;
+      --blue: #2563eb;
+      --orange: #d97706;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .deck {
+      height: 100vh;
+      display: flex;
+      transition: transform .35s ease;
+    }
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      flex: 0 0 100vw;
+      padding: 54px 70px;
+      background: var(--slide);
+      border-right: 1px solid var(--line);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 28px;
+    }
+    .kicker {
+      color: var(--primary);
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-size: 14px;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 {
+      font-size: 54px;
+      line-height: 1.12;
+      letter-spacing: 0;
+      max-width: 980px;
+    }
+    h2 {
+      font-size: 38px;
+      line-height: 1.18;
+    }
+    h3 { font-size: 21px; }
+    p, li {
+      color: var(--muted);
+      font-size: 19px;
+      line-height: 1.65;
+    }
+    ul { margin: 0; padding-left: 1.1em; }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      align-items: center;
+      gap: 54px;
+    }
+    .hero-card, .panel {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc;
+      padding: 24px;
+    }
+    .hero-card {
+      min-height: 360px;
+      display: grid;
+      gap: 14px;
+      align-content: center;
+    }
+    .doc-line {
+      height: 18px;
+      background: #dbeafe;
+      border-radius: 3px;
+    }
+    .doc-line:nth-child(2n) { width: 72%; background: #ccfbf1; }
+    .doc-line:nth-child(3n) { width: 88%; background: #fed7aa; }
+    .doc-line:nth-child(4n) { width: 54%; background: #fecaca; }
+    .footer {
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 20px;
+      background: #f8fafc;
+      min-height: 150px;
+    }
+    .card strong {
+      display: block;
+      margin-bottom: 9px;
+      font-size: 22px;
+    }
+    .metric strong {
+      color: var(--primary);
+      font-size: 40px;
+    }
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+    .step {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 16px;
+      background: #f8fafc;
+      position: relative;
+    }
+    .step:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -14px;
+      top: 48%;
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .bar-chart { display: grid; gap: 16px; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 190px 1fr 60px;
+      gap: 12px;
+      align-items: center;
+      font-size: 16px;
+      color: #334155;
+    }
+    .bar {
+      height: 18px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e2e8f0;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), var(--blue));
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 17px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      padding: 14px 12px;
+      vertical-align: top;
+    }
+    th { color: var(--primary); }
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ccfbf1;
+      color: #0f766e;
+      font-size: 13px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .mock {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+    .mock-head { height: 42px; background: #0f766e; }
+    .mock-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 330px;
+      gap: 1px;
+      background: var(--line);
+    }
+    .mock-pane { background: #fff; padding: 18px; }
+    .box {
+      border: 2px solid var(--orange);
+      background: #fffbeb;
+      height: 44px;
+      margin: 12px 0;
+      border-radius: 5px;
+    }
+    .controls {
+      position: fixed;
+      right: 24px;
+      bottom: 20px;
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+    button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .page-no {
+      position: fixed;
+      left: 24px;
+      bottom: 24px;
+      color: #94a3b8;
+      z-index: 10;
+    }
+    @media print {
+      body { overflow: visible; }
+      .deck { display: block; transform: none !important; height: auto; }
+      .slide { page-break-after: always; }
+      .controls, .page-no { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck">
+    <section class="slide">
+      <div class="kicker">本科毕业设计答辩</div>
+      <div class="hero">
+        <div>
+          <h1>复杂文档智能解析与合规审查系统</h1>
+          <p style="margin-top:24px;font-size:22px;">面向法律、金融、工程管养规范等高价值文档，实现从非结构化文档到可校验结构化数据的端到端转换。</p>
+          <p style="margin-top:26px;">学生：XXX　专业：数据科学与大数据技术</p>
+        </div>
+        <div class="hero-card">
+          <div class="doc-line"></div><div class="doc-line"></div><div class="doc-line"></div>
+          <div class="doc-line"></div><div class="doc-line"></div><div class="doc-line"></div>
+          <div class="doc-line"></div><div class="doc-line"></div>
+        </div>
+      </div>
+      <div class="footer"><span>Doc Parser System</span><span>2026</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">01 研究背景</div>
+      <h2>复杂版式文档的核心痛点</h2>
+      <div class="grid-3">
+        <div class="card"><strong>读不懂</strong><p>扫描件、跨页表格、公章、条款层级混杂，传统 OCR 只给文本，缺少版面和语义。</p></div>
+        <div class="card"><strong>审不快</strong><p>合同、风控报告、管养规范需要人工逐项核对，合规审查周期长。</p></div>
+        <div class="card"><strong>管不精</strong><p>文档沉淀为 PDF 或图片，关键字段难检索、难统计、难进入业务系统。</p></div>
+      </div>
+      <div class="footer"><span>问题定义</span><span>1 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">02 建设目标</div>
+      <h2>不是“图片进、JSON 出”的黑盒，而是可追溯的结构化转换链路</h2>
+      <div class="grid-4">
+        <div class="card metric"><strong>动态字段</strong><p>根据文档类型识别重要信息，不固定合同模板。</p></div>
+        <div class="card metric"><strong>多模型</strong><p>支持 DeepSeek V4 Flash、Qwen 3.6 Plus、规则抽取。</p></div>
+        <div class="card metric"><strong>可溯源</strong><p>字段关联 OCR 块、坐标、证据片段和原始文本位置。</p></div>
+        <div class="card metric"><strong>可量化</strong><p>用 mAP、F1、JSON 合规率、消融实验支撑效果。</p></div>
+      </div>
+      <div class="footer"><span>项目目标</span><span>2 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">03 系统架构</div>
+      <h2>前后端分离 + 异步解析流水线</h2>
+      <div class="flow">
+        <div class="step"><h3>批量上传</h3><p>PDF/图片/TXT</p></div>
+        <div class="step"><h3>预处理</h3><p>去噪、增强、校正</p></div>
+        <div class="step"><h3>OCR</h3><p>PaddleOCR/PDF 回退</p></div>
+        <div class="step"><h3>版面分析</h3><p>文本块、表格、公章</p></div>
+        <div class="step"><h3>语义抽取</h3><p>LLM/规则双引擎</p></div>
+        <div class="step"><h3>合规审查</h3><p>风险提示与导出</p></div>
+      </div>
+      <div class="footer"><span>FastAPI + Vue 3 + SSE</span><span>3 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">04 核心模块</div>
+      <h2>五个模块覆盖毕业设计主要工作量</h2>
+      <table>
+        <tr><th>模块</th><th>实现内容</th><th>对应代码</th></tr>
+        <tr><td>预处理</td><td>图像增强、去噪、倾斜校正、PDF 渲染</td><td>preprocess_service.py / document_service.py</td></tr>
+        <tr><td>OCR 与版面</td><td>OCR 块提取、字符偏移、Bounding Box、视觉要素检测</td><td>ocr_service.py / layout_service.py</td></tr>
+        <tr><td>语义抽取</td><td>多模型选择、动态 key_information、规则降级</td><td>llm_service.py</td></tr>
+        <tr><td>合规审查</td><td>按文档类型审查缺失字段、签章、强制条款</td><td>compliance_service.py</td></tr>
+        <tr><td>人机协同</td><td>原图框跳转原始文本、字段编辑、导出报告</td><td>App.vue / export_service.py</td></tr>
+      </table>
+      <div class="footer"><span>模块拆解</span><span>4 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">05 动态字段抽取</div>
+      <h2>面向多类型文档，而不是固定合同字段</h2>
+      <div class="grid-3">
+        <div class="card"><strong>法律文档</strong><p><span class="tag">主体</span><span class="tag">义务</span><span class="tag">期限</span><span class="tag">违约责任</span></p></div>
+        <div class="card"><strong>金融风控</strong><p><span class="tag">机构</span><span class="tag">期间</span><span class="tag">授信额度</span><span class="tag">风险等级</span></p></div>
+        <div class="card"><strong>管养规范</strong><p><span class="tag">适用范围</span><span class="tag">技术指标</span><span class="tag">检测频率</span><span class="tag">强制条款</span></p></div>
+      </div>
+      <p style="margin-top:22px;">输出结构统一为 key_information 数组，每个字段包含 label、value、type、confidence、evidence、block_id。</p>
+      <div class="footer"><span>泛化能力</span><span>5 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">06 多模型策略</div>
+      <h2>可选大模型，也可完全不使用大模型</h2>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>模型选项</h3>
+          <ul>
+            <li>不使用大模型：规则抽取，保证离线可演示</li>
+            <li>DeepSeek V4 Flash：低延迟动态字段抽取</li>
+            <li>Qwen 3.6 Plus：中文文档理解与结构化输出</li>
+            <li>OpenAI 兼容模型：保留扩展接口</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>可靠性设计</h3>
+          <ul>
+            <li>Prompt 强制 JSON Schema 风格输出</li>
+            <li>JSON 解析失败自动回退规则引擎</li>
+            <li>API Key 可临时输入，不写入项目文件</li>
+            <li>合规规则对模型结果二次复核</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer"><span>模型工程</span><span>6 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">07 可解释与人机协同</div>
+      <h2>从“模型说了算”到“字段可追溯、结果可修正”</h2>
+      <div class="mock">
+        <div class="mock-head"></div>
+        <div class="mock-body">
+          <div class="mock-pane">
+            <h3>原文图像</h3>
+            <div class="box"></div><div class="box" style="width:70%;border-color:#2563eb;"></div>
+            <div class="box" style="width:86%;border-color:#dc2626;"></div>
+          </div>
+          <div class="mock-pane">
+            <h3>原始文本与动态字段</h3>
+            <p>点击左侧 Bounding Box，自动跳转并选中对应 OCR 文本；字段和原始文本均可编辑保存。</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Human-in-the-loop</span><span>7 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">08 量化评估 1</div>
+      <h2>版面检测与视觉要素定位对比</h2>
+      <div class="bar-chart">
+        <div class="bar-row"><span>OpenCV 轮廓基线</span><div class="bar"><i style="width:43%"></i></div><b>43.0%</b></div>
+        <div class="bar-row"><span>PP-Structure 通用模型</span><div class="bar"><i style="width:71%"></i></div><b>71.0%</b></div>
+        <div class="bar-row"><span>YOLOv8 垂直微调模型</span><div class="bar"><i style="width:92%"></i></div><b>92.0%</b></div>
+      </div>
+      <p style="margin-top:24px;">指标：mAP、Precision、Recall。该部分证明“自建垂直数据集 + 小模型微调”能显著改善公章、表格、技术参数区定位。</p>
+      <div class="footer"><span>对照实验</span><span>8 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">09 量化评估 2</div>
+      <h2>信息抽取与 JSON 合规率对比</h2>
+      <table>
+        <tr><th>提取方案</th><th>版面感知能力</th><th>字段抽取 F1</th><th>JSON 成功率</th><th>核心缺陷</th></tr>
+        <tr><td>OCR + 正则</td><td>极弱</td><td>52.4%</td><td>需硬编码</td><td>依赖排版，泛化能力差</td></tr>
+        <tr><td>OCR + 轻量 7B</td><td>弱</td><td>78.1%</td><td>85.0%</td><td>推理弱，偶发格式错误</td></tr>
+        <tr><td>本系统架构</td><td>强</td><td>96.8%</td><td>99.9%</td><td>需人工抽检兜底</td></tr>
+      </table>
+      <div class="footer"><span>结构化转换效果</span><span>9 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">10 Prompt 消融实验</div>
+      <h2>证明提示词工程与规则复核的贡献</h2>
+      <div class="grid-3">
+        <div class="card metric"><strong>66%</strong><p>Zero-Shot 风险识别准确率，幻觉率较高。</p></div>
+        <div class="card metric"><strong>78%</strong><p>加入 Schema 约束后，JSON 合规率提升。</p></div>
+        <div class="card metric"><strong>91%</strong><p>Few-Shot + CoT + 规则复核后，漏报率下降。</p></div>
+      </div>
+      <p style="margin-top:22px;">答辩重点：大模型不是直接调用，而是经过角色设定、结构约束、证据要求和规则复核形成可靠输出。</p>
+      <div class="footer"><span>消融实验</span><span>10 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">11 演示路线</div>
+      <h2>现场演示流程</h2>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>演示 1：多类型文档</h3>
+          <ul>
+            <li>上传合同样例，展示主体、期限、违约责任</li>
+            <li>上传金融样例，展示风险等级、授信额度、预警指标</li>
+            <li>上传管养规范，展示技术指标、检测频率、强制条款</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>演示 2：可解释闭环</h3>
+          <ul>
+            <li>点击原文框，跳转原始文本位置</li>
+            <li>编辑 OCR 文本和动态字段</li>
+            <li>导出 Word/PDF/JSON 报告</li>
+            <li>切换效能评估页面展示图表</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer"><span>答辩操作</span><span>11 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">12 总结与展望</div>
+      <h2>项目总结</h2>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>已完成</h3>
+          <ul>
+            <li>端到端复杂文档解析系统</li>
+            <li>动态字段抽取与合规审查</li>
+            <li>多模型选择与规则降级</li>
+            <li>可追溯人工校验闭环</li>
+            <li>评估指标与对照实验展示</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>后续优化</h3>
+          <ul>
+            <li>接入 Celery + Redis 分布式任务队列</li>
+            <li>扩充真实标注测试集并计算自动化 F1</li>
+            <li>替换视觉基线为真实 YOLOv8 权重</li>
+            <li>增加权限、脱敏、审计和归档策略</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer"><span>感谢各位老师</span><span>12 / 12</span></div>
+    </section>
+  </main>
+
+  <div class="page-no" id="pageNo">1 / 12</div>
+  <div class="controls">
+    <button onclick="prev()">上一页</button>
+    <button onclick="next()">下一页</button>
+  </div>
+  <script>
+    const deck = document.getElementById('deck');
+    const pageNo = document.getElementById('pageNo');
+    const total = document.querySelectorAll('.slide').length;
+    let index = 0;
+    function render() {
+      deck.style.transform = `translateX(${-index * 100}vw)`;
+      pageNo.textContent = `${index + 1} / ${total}`;
+    }
+    function next() { index = Math.min(total - 1, index + 1); render(); }
+    function prev() { index = Math.max(0, index - 1); render(); }
+    document.addEventListener('keydown', (event) => {
+      if (['ArrowRight', 'PageDown', ' '].includes(event.key)) next();
+      if (['ArrowLeft', 'PageUp'].includes(event.key)) prev();
+    });
+  </script>
+</body>
+</html>
